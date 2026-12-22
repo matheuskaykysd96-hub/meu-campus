@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102e57">
+<title>Meu Campus</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#182638;background:#f3f6fa}
+*{box-sizing:border-box}body{margin:0}.top{background:#102e57;color:white;padding:24px 20px 28px}
+.brand{font-weight:800;letter-spacing:1px;font-size:19px}.sub{color:#d5e4f7;font-size:13px;margin-top:5px}
+main{max-width:680px;margin:auto;padding:18px}.panel,.card{background:white;border:1px solid #e2e8f0;border-radius:15px;padding:17px;margin:12px 0}
+h1{font-size:23px;margin:20px 0 5px}h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
+input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px}
+button{border:0;border-radius:10px;padding:13px 16px;background:#1769aa;color:white;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:#e8eef6;color:#173b62}button.full{width:100%;margin-top:15px}
+.note{font-size:12px;color:#64748b;line-height:1.5}.error{color:#b42318;font-size:13px;margin-top:10px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button{flex:1;min-width:90px}
+.subject{padding:13px 0;border-bottom:1px solid #edf1f5}.subject:last-child{border:0}
+.subject small{display:block;color:#64748b;margin-top:4px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.hidden{display:none}.pill{font-size:11px;color:#1769aa;background:#eaf3fc;padding:5px 8px;border-radius:20px}
+textarea{width:100%;min-height:75px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;font:inherit}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">🎓 MEU CAMPUS</div><div class="sub">Portal acadêmico pessoal • ADS</div></div>
+<main>
+<section id="login" class="panel">
+<h1>Entrar</h1><p class="note">Acesso ao seu organizador acadêmico pessoal.</p>
+<label for="student">Identificação do estudante</label>
+<input id="student" autocomplete="username" placeholder="Digite seu identificador">
+<label for="password">Senha</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha">
+<button class="full" onclick="login()">Acessar</button>
+<div id="error" class="error"></div>
+<p class="note">Este é um aplicativo independente de organização de estudos. Não é um sistema oficial da Estácio e não valida matrícula, notas ou aprovações.</p>
+</section>
+
+<section id="app" class="hidden">
+<div class="row"><div><h1>Olá, estudante!</h1><div class="note">Análise e Desenvolvimento de Sistemas</div></div><span class="pill">Plano 2027</span></div>
+<div class="tabs">
+<button onclick="showTab('home')">Início</button>
+<button class="secondary" onclick="showTab('subjects')">Disciplinas</button>
+<button class="secondary" onclick="showTab('grades')">Notas</button>
+</div>
+<div id="homeTab">
+<div class="card"><h2>Minha jornada</h2><p>Organize sua retomada, registre suas notas reais e acompanhe seu progresso.</p><p class="note">Os dados são salvos localmente neste aparelho.</p></div>
+<div class="card"><h2>Semestres planejados</h2><div class="row"><span>1º semestre</span><button onclick="showTab('subjects');setSemester(1)">Abrir</button></div><hr><div class="row"><span>2º semestre</span><button onclick="showTab('subjects');setSemester(2)">Abrir</button></div></div>
+</div>
+<div id="subjectsTab" class="card hidden">
+<div class="row"><h2>Disciplinas</h2><select id="semSubjects" onchange="renderSubjects()" style="padding:9px;border-radius:8px"><option value="1">1º semestre</option><option value="2">2º semestre</option></select></div>
+<div id="subjectList"></div>
+</div>
+<div id="gradesTab" class="card hidden">
+<div class="row"><h2>Boletim pessoal</h2><select id="semGrades" onchange="renderGrades()" style="padding:9px;border-radius:8px"><option value="1">1º semestre</option><option value="2">2º semestre</option></select></div>
+<p class="note">Preencha somente com suas notas verdadeiras. Este registro é pessoal, não oficial.</p>
+<div id="gradeList"></div><button class="full" onclick="saveGrades()">Salvar notas</button>
+</div>
+<button class="secondary full" onclick="logout()">Sair</button>
+</section>
+</main>
+<script>
+const allowedStudent = "20250341932-9";
+const allowedPassword = "Estacio1540";
+const subjects = {
+  1:["Algoritmos e Lógica de Programação","Fundamentos da Computação","Matemática Aplicada","Comunicação e Expressão","Fundamentos de Sistemas de Informação"],
+  2:["Programação Orientada a Objetos","Banco de Dados","Desenvolvimento Web","Engenharia de Software","Estrutura de Dados"]
+};
+let grades = JSON.parse(localStorage.getItem("mc_grades") || "{}");
+let completed = JSON.parse(localStorage.getItem("mc_completed") || "{}");
+function login(){
+ const s=document.getElementById("student").value.trim(), p=document.getElementById("password").value;
+ if(s===allowedStudent && p===allowedPassword){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("error").textContent="";
+  renderSubjects();renderGrades();
+ }else{document.getElementById("error").textContent="Identificação ou senha incorreta."}
+}
+function logout(){document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden");document.getElementById("password").value=""}
+function showTab(t){["home","subjects","grades"].forEach(x=>document.getElementById(x+"Tab").classList.toggle("hidden",x!==t));if(t==="subjects")renderSubjects();if(t==="grades")renderGrades()}
+function setSemester(n){document.getElementById("semSubjects").value=n;renderSubjects()}
+function renderSubjects(){
+ const n=document.getElementById("semSubjects").value;
+ document.getElementById("subjectList").innerHTML=subjects[n].map((s,i)=>`<div class="subject"><div class="row"><strong>${s}</strong><span class="pill">${completed[n+"-"+i]?"Concluída no plano":"Planejada"}</span></div><label><input style="width:auto" type="checkbox" ${completed[n+"-"+i]?"checked":""} onchange="toggleDone('${n}-${i}',this.checked)"> Marcar como concluída no meu planejamento</label></div>`).join("");
+}
+function toggleDone(k,v){completed[k]=v;localStorage.setItem("mc_completed",JSON.stringify(completed));renderSubjects()}
+function renderGrades(){
+ const n=document.getElementById("semGrades").value;
+ document.getElementById("gradeList").innerHTML=subjects[n].map((s,i)=>`<div class="subject"><strong>${s}</strong><label>Nota (0 a 10)</label><input type="number" min="0" max="10" step="0.1" id="g-${n}-${i}" value="${grades[n+"-"+i]??""}" placeholder="Digite sua nota real"></div>`).join("");
+}
+function saveGrades(){
+ const n=document.getElementById("semGrades").value;
+ subjects[n].forEach((s,i)=>{const v=document.getElementById("g-"+n+"-"+i).value;if(v==="")delete grades[n+"-"+i];else grades[n+"-"+i]=v});
+ localStorage.setItem("mc_grades",JSON.stringify(grades));alert("Notas pessoais salvas neste aparelho.");
+}
+</script>
+</body></html>
